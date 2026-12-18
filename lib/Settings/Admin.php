@@ -25,12 +25,21 @@ class Admin implements ISettings {
 		$this->session->remove('hot_tracks_admin_error');
 		$this->session->remove('hot_tracks_admin_notice');
 
+		$redirectUri = $this->appConfig->redirectUri();
+		$host = parse_url($redirectUri, PHP_URL_HOST);
+
 		return new TemplateResponse(Application::APP_ID, 'admin', [
 			'authServiceUrl' => $this->appConfig->authServiceUrl(),
 			'authClientId' => $this->appConfig->clientId(),
 			'secretSet' => $this->appConfig->clientSecret() !== '',
-			'redirectUri' => $this->appConfig->redirectUri(),
+			'redirectUri' => $redirectUri,
+			'callbackDomain' => is_string($host) ? $host : '',
+			'websiteUrl' => rtrim($this->urlGenerator->getBaseUrl(), '/'),
+			'stravaClientId' => $this->appConfig->stravaClientId(),
+			'stravaSecretSet' => $this->appConfig->stravaClientSecret() !== '',
+			'stravaReady' => $this->appConfig->hasDirectStrava(),
 			'saveUrl' => $this->urlGenerator->linkToRoute('hot_tracks.admin.save'),
+			'saveStravaUrl' => $this->urlGenerator->linkToRoute('hot_tracks.admin.saveStrava'),
 			'error' => is_string($error) ? $error : '',
 			'notice' => is_string($notice) ? $notice : '',
 		], '');

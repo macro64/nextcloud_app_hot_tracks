@@ -8,10 +8,20 @@ STAGE_ROOT="${ROOT}/build/artifacts"
 APP_DIR="${STAGE_ROOT}/${APP_ID}"
 ARCHIVE="${STAGE_ROOT}/${APP_ID}.tar.gz"
 KEY_FILE="${APP_PRIVATE_KEY_FILE:-${HOME}/.nextcloud/certificates/${APP_ID}.key}"
+CERT_FILE="${APP_CERTIFICATE_FILE:-${ROOT}/certificates/${APP_ID}.crt}"
+ROOT_CA_FILE="${APP_ROOT_CA_FILE:-${ROOT}/certificates/nextcloud-codesigning-root.crt}"
 
 if [[ ! -f "${KEY_FILE}" ]]; then
 	echo "Missing private key: ${KEY_FILE}" >&2
 	echo "Set APP_PRIVATE_KEY_FILE or place the key at ~/.nextcloud/certificates/${APP_ID}.key" >&2
+	exit 1
+fi
+if [[ ! -f "${CERT_FILE}" ]]; then
+	echo "Missing code-signing certificate: ${CERT_FILE}" >&2
+	exit 1
+fi
+if [[ ! -f "${ROOT_CA_FILE}" ]]; then
+	echo "Missing Nextcloud code-signing CA bundle: ${ROOT_CA_FILE}" >&2
 	exit 1
 fi
 
@@ -44,43 +54,15 @@ for name in "${INCLUDE[@]}"; do
 	fi
 done
 
-# Drop macOS junk if present
+# Drop macOS junk if present. Nextcloud's integrity check ignores these names,
+# but they should not ship in the tarball.
 find "${APP_DIR}" -name '.DS_Store' -delete
 
-python3 - "${APP_DIR}" "${KEY_FILE}" <<'PY'
-import base64, hashlib, json, subprocess, sys
-from pathlib import Path
-
-app = Path(sys.argv[1])
-key = Path(sys.argv[2])
-
-exclude_names = {
-	'.git', '.gitignore', '.gitattributes', '.gitmodules',
-	'.github', '.travis.yml', '.scrutinizer.yml',
-	'Makefile', 'package.json', 'package-lock.json', 'composer.json', 'composer.lock',
-	'node_modules', 'tests', 'test', 'src', 'preview', 'scripts', 'build',
-	'vite.config.js', '.env', '.DS_Store',
-}
-
-hashes = {}
-for path in sorted(app.rglob('*')):
-	if not path.is_file():
-		continue
-	rel = path.relative_to(app).as_posix()
-	parts = Path(rel).parts
-	if any(part in exclude_names for part in parts) or path.name in exclude_names:
-		continue
-	hashes[rel] = hashlib.sha512(path.read_bytes()).hexdigest()
-
-payload = json.dumps(hashes, separators=(',', ':'), ensure_ascii=False).encode()
-sig = subprocess.check_output(['openssl', 'dgst', '-sha512', '-sign', str(key)], input=payload)
-signature = {
-	'hashes': hashes,
-	'signature': base64.b64encode(sig).decode('ascii'),
-}
-(app / 'appinfo' / 'signature.json').write_text(json.dumps(signature, indent='\t') + '\n', encoding='utf-8')
-print(f'signature.json written ({len(hashes)} files)')
-PY
+SIGN_TOOL="${ROOT}/scripts/sign-tool"
+if [[ ! -f "${SIGN_TOOL}/vendor/autoload.php" ]]; then
+	composer install --working-dir="${SIGN_TOOL}" --no-interaction --no-progress --no-dev
+fi
+php "${ROOT}/scripts/sign-app.php" "${APP_DIR}" "${KEY_FILE}" "${CERT_FILE}" "${ROOT_CA_FILE}"
 
 tar -czf "${ARCHIVE}" -C "${STAGE_ROOT}" "${APP_ID}"
 VERSION="$(python3 - <<PY

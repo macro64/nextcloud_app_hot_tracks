@@ -83,7 +83,7 @@ function setListMode(mode) {
 
 const initialError = new URLSearchParams(window.location.search).get('error')
 if (initialError === 'config') {
-	error.value = t('hot_tracks', 'Finish setup first: an admin sets up the shared login under Administration settings → Hot Tracks.')
+	error.value = t('hot_tracks', 'Finish setup first: an admin creates the Strava API application under Administration settings → Hot Tracks.')
 }
 if (initialError === 'oauth') {
 	error.value = t('hot_tracks', 'Strava connection failed. In Administration → Hot Tracks copy the Callback URL exactly into the auth broker redirect list (with or without index.php must match 1:1), then try again.')
@@ -207,9 +207,9 @@ onMounted(load)
 
 		<section v-else-if="overview && !overview.configured" class="hot-tracks-setup" aria-labelledby="hot-tracks-setup-title">
 			<p class="hot-tracks-setup-step">{{ t('hot_tracks', 'Step 1 of 2') }}</p>
-			<h3 id="hot-tracks-setup-title">{{ t('hot_tracks', 'Set up the shared login') }}</h3>
+			<h3 id="hot-tracks-setup-title">{{ t('hot_tracks', 'Create the Strava API application') }}</h3>
 			<p class="hot-tracks-setup-lead">
-				{{ t('hot_tracks', 'An admin sets up the shared login under Administration settings → Hot Tracks.') }}
+				{{ t('hot_tracks', 'An admin creates the Strava API application under Administration settings → Hot Tracks. That page links to Strava and lists each field.') }}
 			</p>
 			<NcButton v-if="overview.isAdmin" type="primary" :href="adminSettingsUrl">{{ t('hot_tracks', 'Open administration') }}</NcButton>
 		</section>
@@ -221,7 +221,7 @@ onMounted(load)
 				{{ t('hot_tracks', 'Authorize Hot Tracks. Your activities stay private in this Nextcloud.') }}
 			</p>
 			<p class="hot-tracks-setup-hint">
-				{{ t('hot_tracks', 'After connecting, your Strava ID is shown under Personal settings → Hot Tracks. The shared login stays under Administration settings.') }}
+				{{ t('hot_tracks', 'After connecting, your Strava ID is shown under Personal settings → Hot Tracks. The API application stays under Administration settings.') }}
 			</p>
 			<a class="hot-tracks-strava-connect" :href="connectUrl">
 				<img

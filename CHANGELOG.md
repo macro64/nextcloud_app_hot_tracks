@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.14
+
+- Administration settings lead with a Strava API application guide: link to strava.com/settings/api, each form field, and the callback domain without a path
+- Client ID and client secret are saved on that same page
+
 ## 1.0.13
 
 - Author email is no longer published on the App Store page

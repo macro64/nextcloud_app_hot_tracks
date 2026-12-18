@@ -6,6 +6,9 @@
 # Required repository secrets:
 #   APPSTORE_TOKEN   — token from https://apps.nextcloud.com (Account → API Token)
 #   APP_PRIVATE_KEY  — PEM contents of ~/.nextcloud/certificates/hot_tracks.key
+#
+# The Nextcloud-issued code-signing certificate is certificates/hot_tracks.crt.
+# It is public and is embedded in appinfo/signature.json.
 
 name: Build and publish app release
 
@@ -59,6 +62,13 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
 
       - name: Write app private key
         working-directory: ${{ env.APP_NAME }}

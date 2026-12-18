@@ -35,7 +35,7 @@ $configured = !empty($_['configured']);
 
 	<aside class="hot-tracks-settings-note" role="note">
 		<strong><?php p($l->t('Hint')); ?></strong>
-		<?php p($l->t('Enter your Strava ID here. The server connection is set up under Administration settings → Hot Tracks.')); ?>
+		<?php p($l->t('Enter your Strava ID here. The Strava API application is set up under Administration settings → Hot Tracks.')); ?>
 	</aside>
 
 	<form method="post" action="<?php p($_['saveAthleteUrl']); ?>">
@@ -89,7 +89,7 @@ $configured = !empty($_['configured']);
 			</a>
 		</p>
 	<?php else: ?>
-		<p class="hot-tracks-settings-lead"><?php p($l->t('An admin sets up the Strava connection under Administration settings → Hot Tracks.')); ?></p>
+		<p class="hot-tracks-settings-lead"><?php p($l->t('An admin creates the Strava API application under Administration settings → Hot Tracks.')); ?></p>
 	<?php endif; ?>
 
 
