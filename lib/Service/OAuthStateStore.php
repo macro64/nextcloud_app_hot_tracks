@@ -25,12 +25,22 @@ class OAuthStateStore {
 		$this->cache->set($state, $uid, self::TTL_SECONDS);
 	}
 
-	public function consume(string $state): ?string {
-		$uid = $this->cache->get($state);
-		$this->cache->remove($state);
-		if (!is_string($uid) || $uid === '') {
+	/**
+	 * First call claims the state. A repeat within two minutes is a replay:
+	 * the code was already exchanged, so the callback must not fail the page.
+	 *
+	 * @return array{uid: string, replay: bool}|null
+	 */
+	public function consume(string $state): ?array {
+		$value = $this->cache->get($state);
+		if (!is_string($value) || $value === '') {
 			return null;
 		}
-		return $uid;
+		if (str_starts_with($value, 'done:')) {
+			$uid = substr($value, 5);
+			return $uid === '' ? null : ['uid' => $uid, 'replay' => true];
+		}
+		$this->cache->set($state, 'done:' . $value, 120);
+		return ['uid' => $value, 'replay' => false];
 	}
 }

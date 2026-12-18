@@ -311,7 +311,8 @@
 		"Nothing for this filter. {linkStart}Adjust sports{linkEnd} or sync a wider range.": "Nichts für diesen Filter. {linkStart}Sportarten anpassen{linkEnd} oder einen größeren Zeitraum abgleichen.",
 		"API keys saved. Next: connect with Strava.": "API-Schlüssel gespeichert. Als Nächstes: Mit Strava verbinden.",
 		"Finish setup first: add your Strava API keys under Settings → Hot Tracks.": "Zuerst einrichten: Strava-API-Schlüssel unter Einstellungen → Hot Tracks eintragen.",
-		"Strava connection failed. In Administration → Hot Tracks copy the Callback URL exactly into the auth broker redirect list (with or without index.php must match 1:1), then try again.": "Strava-Verbindung fehlgeschlagen. Unter Administration → Hot Tracks die Callback-URL exakt in die Redirect-Liste des Auth-Brokers eintragen (mit/ohne index.php muss 1:1 stimmen), dann erneut versuchen."
+		"Strava connection failed. In Administration → Hot Tracks copy the Callback URL exactly into the auth broker redirect list (with or without index.php must match 1:1), then try again.": "Strava-Verbindung fehlgeschlagen. Unter Administration → Hot Tracks die Callback-URL exakt in die Redirect-Liste des Auth-Brokers eintragen (mit/ohne index.php muss 1:1 stimmen), dann erneut versuchen.",
+		"Strava connection failed. Check the callback domain in the Strava API application, then try again.": "Strava-Verbindung fehlgeschlagen. Callback-Domain in der Strava-API-Anwendung prüfen, dann erneut versuchen."
 	},
 	"pluralForm": "nplurals=2; plural=(n != 1);"
 }

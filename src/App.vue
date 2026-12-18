@@ -82,11 +82,12 @@ function setListMode(mode) {
 }
 
 const initialError = new URLSearchParams(window.location.search).get('error')
-if (initialError === 'config') {
-	error.value = t('hot_tracks', 'Finish setup first: an admin creates the Strava API application under Administration settings → Hot Tracks.')
-}
-if (initialError === 'oauth') {
-	error.value = t('hot_tracks', 'Strava connection failed. In Administration → Hot Tracks copy the Callback URL exactly into the auth broker redirect list (with or without index.php must match 1:1), then try again.')
+
+function dropErrorQuery() {
+	const url = new URL(window.location.href)
+	if (!url.searchParams.has('error')) return
+	url.searchParams.delete('error')
+	window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
 }
 
 const settingsUrl = '/settings/user/hot_tracks'
@@ -120,6 +121,17 @@ async function load({ quiet = false } = {}) {
 			params: { sport: listMode.value },
 		})
 		overview.value = response.data
+		if (initialError === 'oauth' && response.data.connected) {
+			error.value = ''
+			dropErrorQuery()
+		} else if (initialError === 'oauth' && !error.value) {
+			error.value = t('hot_tracks', 'Strava connection failed. Check the callback domain in the Strava API application, then try again.')
+		} else if (initialError === 'config' && response.data.configured) {
+			error.value = ''
+			dropErrorQuery()
+		} else if (initialError === 'config' && !response.data.configured && !error.value) {
+			error.value = t('hot_tracks', 'Finish setup first: an admin creates the Strava API application under Administration settings → Hot Tracks.')
+		}
 		const allowed = (response.data.sportOptions ?? []).map((row) => row.id)
 		if (listMode.value !== 'all' && !allowed.includes(listMode.value)) {
 			listMode.value = 'all'

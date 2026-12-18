@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\HotTracks\Controller;
 
+use OCA\HotTracks\Db\ConnectionMapper;
 use OCA\HotTracks\Exception\AuthBrokerException;
 use OCA\HotTracks\Service\AuthBroker;
 use OCA\HotTracks\Service\OAuthStateStore;
@@ -28,6 +29,7 @@ class AuthController extends Controller {
 		private UserAuthConfig $userAuth,
 		private AuthBroker $broker,
 		private TokenStore $tokens,
+		private ConnectionMapper $connections,
 		private OAuthStateStore $oauthStates,
 		private ISession $session,
 		private IURLGenerator $urlGenerator,
@@ -83,7 +85,11 @@ class AuthController extends Controller {
 			return new RedirectResponse($page . '?error=oauth');
 		}
 
-		$uid = $this->oauthStates->consume($state);
+		$claimed = $this->oauthStates->consume($state);
+		$uid = $claimed['uid'] ?? null;
+		if ($claimed !== null && $claimed['replay']) {
+			return $this->redirectHome($page, $login, $uid);
+		}
 		if ($uid === null) {
 			$expected = (string)$this->session->get('hot_tracks_oauth_state');
 			$this->session->remove('hot_tracks_oauth_state');
@@ -111,6 +117,13 @@ class AuthController extends Controller {
 			$tokens = $this->broker->exchangeCode($uid, $code);
 			$this->tokens->saveFromTokenResponse($uid, $tokens);
 		} catch (AuthBrokerException $e) {
+			if ($this->connections->findByUid($uid) !== null) {
+				$this->logger->info('Hot Tracks OAuth callback repeated after a successful connect', [
+					'app' => 'hot_tracks',
+					'uid' => $uid,
+				]);
+				return $this->redirectHome($page, $login, $uid);
+			}
 			$this->logger->error('Hot Tracks OAuth token exchange failed', [
 				'app' => 'hot_tracks',
 				'uid' => $uid,
@@ -120,6 +133,10 @@ class AuthController extends Controller {
 			return new RedirectResponse($page . '?error=oauth');
 		}
 
+		return $this->redirectHome($page, $login, $uid);
+	}
+
+	private function redirectHome(string $page, string $login, string $uid): RedirectResponse {
 		$loggedIn = $this->userSession->isLoggedIn()
 			&& $this->userSession->getUser()?->getUID() === $uid;
 		if (!$loggedIn) {

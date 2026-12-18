@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.15
+
+- A repeated Strava callback no longer leaves a connection error above the activity list when the account is already connected
+
 ## 1.0.14
 
 - Administration settings lead with a Strava API application guide: link to strava.com/settings/api, each form field, and the callback domain without a path
